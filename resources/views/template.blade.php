@@ -399,7 +399,87 @@
         [data-bs-theme="dark"] .chat-bubble-left a {
             color: #90caf9 !important;
         }
-        
+
+        /* ═══════════════════════════════════════════ */
+        /* CUSTOM FORM LAPOR KENDALA (BULATAN & BANNER)*/
+        /* ═══════════════════════════════════════════ */
+        .form-wrapper {
+            position: relative;
+            padding: 2rem 0;
+            min-height: 80vh; 
+        }
+
+        .decor-circle {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 0; 
+            pointer-events: none; 
+        }
+
+        .circle-1 {
+            top: -20px;
+            right: -50px;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(216, 27, 33, 0.1) 0%, rgba(216, 27, 33, 0) 70%);
+        }
+
+        .circle-2 {
+            bottom: -50px;
+            left: -80px;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(216, 27, 33, 0.08) 0%, rgba(216, 27, 33, 0) 70%);
+        }
+
+        .circle-3 {
+            top: 40%;
+            left: 15%;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(216, 27, 33, 0.05) 0%, rgba(216, 27, 33, 0) 70%);
+        }
+
+        .form-card {
+            position: relative;
+            z-index: 1; 
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow: hidden; 
+            background-color: #fff;
+        }
+
+        .form-header-banner {
+            background: linear-gradient(135deg, #d81b21 0%, #b0151a 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+        }
+
+        .upload-box {
+            border: 2px dashed #d81b21 !important;
+            background-color: #fffafa !important;
+            transition: all 0.3s ease;
+        }
+        .upload-box:hover {
+            background-color: #fff0f1 !important;
+            border-color: #b0151a !important;
+        }
+
+        /* Dark Mode Support untuk Form Custom */
+        [data-bs-theme="dark"] .form-card { background-color: #1e1e1e; }
+        [data-bs-theme="dark"] .circle-1, 
+        [data-bs-theme="dark"] .circle-2, 
+        [data-bs-theme="dark"] .circle-3 {
+            background: radial-gradient(circle, rgba(216, 27, 33, 0.15) 0%, rgba(216, 27, 33, 0) 70%);
+        }
+        [data-bs-theme="dark"] .upload-box {
+            background-color: #2c1a1b !important;
+            border-color: #8b1e23 !important;
+        }
+        [data-bs-theme="dark"] .upload-box:hover {
+            background-color: #3a2223 !important;
+        }
     </style>
 </head>
 <body>
