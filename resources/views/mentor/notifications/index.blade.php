@@ -23,7 +23,9 @@
                         @if(isset($unreadCount) && $unreadCount > 0)
                             <span class="badge bg-white text-danger rounded-pill px-3 py-2 mb-2 fw-bold">{{ $unreadCount }} Belum Dibaca</span>
                             <br>
-                            <a href="{{ route('mentor.notifications.index') }}" class="text-white text-decoration-none small fw-bold text-opacity-75 hover-opacity-100">Tandai semua dibaca</a>
+                            <a href="{{ route('mentor.notifications.index', ['filter' => $filter ?? 'semua']) }}" class="text-white text-decoration-none small fw-bold text-opacity-75 hover-opacity-100">
+                                Segarkan status
+                            </a>
                         @endif
                     </div>
                 </div>
@@ -37,27 +39,27 @@
                 {{-- ═══ Tab Filter (Fungsional) ═══ --}}
                 <ul class="nav nav-pills mb-4 gap-2">
                     <li class="nav-item">
-                        <a class="nav-link rounded-pill px-3 py-1 small {{ $filter === 'semua' ? 'active bg-danger text-white fw-bold' : 'bg-light text-dark' }}"
+                        <a class="nav-link rounded-pill px-3 py-1 small {{ ($filter ?? 'semua') === 'semua' ? 'active bg-danger text-white fw-bold' : 'bg-light text-dark' }}"
                            href="{{ route('mentor.notifications.index', ['filter' => 'semua']) }}">
-                            Semua ({{ $notifications->count() }})
+                            Semua ({{ $totalCount ?? $notifications->count() }})
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link rounded-pill px-3 py-1 small {{ $filter === 'belum_dibaca' ? 'active bg-danger text-white fw-bold' : 'bg-light text-dark' }}"
+                        <a class="nav-link rounded-pill px-3 py-1 small {{ ($filter ?? 'semua') === 'belum_dibaca' ? 'active bg-danger text-white fw-bold' : 'bg-light text-dark' }}"
                            href="{{ route('mentor.notifications.index', ['filter' => 'belum_dibaca']) }}">
-                            Belum Dibaca ({{ $unreadCount }})
+                            Belum Dibaca ({{ $unreadCount ?? 0 }})
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link rounded-pill px-3 py-1 small {{ $filter === 'tiket' ? 'active bg-danger text-white fw-bold' : 'bg-light text-dark' }}"
+                        <a class="nav-link rounded-pill px-3 py-1 small {{ ($filter ?? 'semua') === 'tiket' ? 'active bg-danger text-white fw-bold' : 'bg-light text-dark' }}"
                            href="{{ route('mentor.notifications.index', ['filter' => 'tiket']) }}">
-                            Tiket
+                            Tiket ({{ $ticketCount ?? 0 }})
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link rounded-pill px-3 py-1 small {{ $filter === 'balasan' ? 'active bg-danger text-white fw-bold' : 'bg-light text-dark' }}"
+                        <a class="nav-link rounded-pill px-3 py-1 small {{ ($filter ?? 'semua') === 'balasan' ? 'active bg-danger text-white fw-bold' : 'bg-light text-dark' }}"
                            href="{{ route('mentor.notifications.index', ['filter' => 'balasan']) }}">
-                            Balasan
+                            Balasan ({{ $replyCount ?? 0 }})
                         </a>
                     </li>
                 </ul>
@@ -80,24 +82,40 @@
                     <div class="list-group list-group-flush mb-2">
                         @foreach($items as $notif)
                             @php
-                                // Ikon & Warna berdasarkan tipe
-                                $icon = 'bi-chat-dots';
-                                $iconColor = 'text-primary';
-                                $iconBg = 'bg-primary-subtle';
-                                
-                                if (str_contains($notif->title, 'Balasan')) {
+                                $combinedText = strtolower(($notif->type ?? '') . ' ' . ($notif->title ?? ''));
+                                $isReply = str_contains($combinedText, 'balasan')
+                                    || str_contains($combinedText, 'reply')
+                                    || str_contains($combinedText, 'komentar');
+
+                                // Ikon, warna & label kategori
+                                $icon = 'bi-ticket-perforated';
+                                $iconColor = 'text-danger';
+                                $iconBg = 'bg-danger-subtle';
+                                $categoryLabel = 'Tiket';
+                                $categoryBadgeClass = 'bg-danger-subtle text-danger';
+
+                                if ($isReply) {
                                     $icon = 'bi-chat-left-text';
                                     $iconColor = 'text-primary';
                                     $iconBg = 'bg-primary-subtle';
-                                } elseif (str_contains($notif->title, 'Selesai') || str_contains($notif->title, 'Ditutup')) {
+                                    $categoryLabel = 'Balasan';
+                                    $categoryBadgeClass = 'bg-primary-subtle text-primary';
+                                } elseif (str_contains($combinedText, 'selesai') || str_contains($combinedText, 'ditutup')) {
                                     $icon = 'bi-check-circle';
                                     $iconColor = 'text-success';
                                     $iconBg = 'bg-success-subtle';
-                                } elseif (str_contains($notif->title, 'Menunggu Konfirmasi')) {
+                                } elseif (str_contains($combinedText, 'menunggu konfirmasi')) {
                                     $icon = 'bi-hourglass-split';
                                     $iconColor = 'text-warning';
                                     $iconBg = 'bg-warning-subtle';
                                 }
+
+                                $isNew = !$notif->is_read || in_array($notif->id, $unreadIds ?? []);
+
+                                // Arahkan ke bagian balasan jika notifikasi balasan, atau ke detail tiket jika notifikasi tiket
+                                $targetUrl = $notif->ticket_id
+                                    ? route('mentor.tickets.show', $notif->ticket_id) . ($isReply ? '#balasan' : '')
+                                    : null;
                             @endphp
 
                             <div class="list-group-item py-3 px-0 border-bottom bg-transparent d-flex align-items-start">
@@ -109,9 +127,14 @@
 
                                 {{-- Konten --}}
                                 <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <div class="fw-bold text-dark">{{ $notif->title }}</div>
-                                        @if(!$notif->is_read)
+                                    <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                            <span class="fw-bold text-dark">{{ $notif->title }}</span>
+                                            <span class="badge {{ $categoryBadgeClass }} rounded-pill" style="font-size: 0.7rem;">
+                                                {{ $categoryLabel }}
+                                            </span>
+                                        </div>
+                                        @if($isNew)
                                             <span class="badge bg-danger rounded-pill" style="font-size: 0.6rem;">Baru</span>
                                         @endif
                                     </div>
@@ -122,10 +145,10 @@
                                             {{ $dateLabel === 'Hari ini' ? $notif->created_at->diffForHumans() : $notif->created_at->format('H.i') }}
                                         </small>
                                         
-                                        {{-- Tombol Aksi --}}
-                                        @if($notif->ticket_id)
-                                            <a href="{{ route('mentor.tickets.show', $notif->ticket_id) }}" class="text-danger text-decoration-none small fw-bold">
-                                                {{ str_contains($notif->title, 'Balasan') ? 'Lihat balasan' : 'Lihat tiket' }} <i class="bi bi-arrow-right"></i>
+                                        {{-- Tombol Aksi sesuai jenis --}}
+                                        @if($targetUrl)
+                                            <a href="{{ $targetUrl }}" class="text-danger text-decoration-none small fw-bold">
+                                                {{ $isReply ? 'Lihat balasan' : 'Lihat tiket' }} <i class="bi bi-arrow-right"></i>
                                             </a>
                                         @endif
                                     </div>
