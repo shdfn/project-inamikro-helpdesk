@@ -4,15 +4,16 @@ namespace App\Http\Controllers\Mentor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
+use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $userId = auth()->id();
+        $filter = $request->input('filter', 'semua'); // default: semua
 
-        // Ambil notifikasi untuk user ini
-        $notifications = Notification::where('user_id', $userId)
+        $query = Notification::where('user_id', $userId)
             ->with(['ticket', 'sender'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -22,6 +23,6 @@ class NotificationController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
-        return view('mentor.notifications.index', compact('notifications'));
+        return view('mentor.notifications.index', compact('notifications', 'filter', 'unreadCount'));
     }
 }
