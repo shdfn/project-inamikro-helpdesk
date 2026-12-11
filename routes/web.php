@@ -42,7 +42,6 @@ Route::post('forgot-password', [PasswordResetController::class, 'sendResetLink']
 // ================= PROFIL (SEMUA ROLE) =================
 Route::middleware('auth')->group(function () {
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    // ⚠️ PERBAIKAN: Ubah POST menjadi PUT agar sesuai dengan @method('PUT') di view
     Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
 });
 
@@ -57,8 +56,6 @@ Route::middleware('auth')->prefix('mentor')->name('mentor.')->group(function () 
     Route::get('tickets/{id}', [MentorTicket::class, 'show'])->name('tickets.show');
     Route::post('tickets/{id}/message', [MentorTicket::class, 'sendMessage'])->name('tickets.message');
     Route::post('tickets/{id}/confirm', [MentorTicket::class, 'confirmResolution'])->name('tickets.confirm');
-    
-    // ⭐ ROUTE BARU: Mentor Tutup Tiket Langsung
     Route::post('tickets/{id}/close', [MentorTicket::class, 'closeTicket'])->name('tickets.close');
 });
 
@@ -67,16 +64,17 @@ Route::middleware('auth')->prefix('it-support')->name('it.')->group(function () 
     Route::get('dashboard', [ITDashboard::class, 'index'])->name('dashboard');
     Route::get('notifications', [ITNotification::class, 'index'])->name('notifications.index');
 
+    // ⚠️ Semua route statis tickets/* HARUS di atas tickets/{id}
     Route::get('tickets/incoming', [ITTicket::class, 'incoming'])->name('tickets.incoming');
-    Route::get('tickets/my', [ITTicket::class, 'myTickets'])->name('tickets.my');
     Route::get('tickets/history', [ITTicket::class, 'history'])->name('tickets.history');
     Route::get('tickets/export', [ITTicket::class, 'export'])->name('tickets.export');
 
+    // ⚠️ Route dinamis {id} paling bawah
     Route::get('tickets/{id}', [ITTicket::class, 'show'])->name('tickets.show');
     Route::post('tickets/{id}/message', [ITTicket::class, 'sendMessage'])->name('tickets.message');
     Route::post('tickets/{id}/resolve', [ITTicket::class, 'markResolved'])->name('tickets.resolve');
 
-    // ⭐ ROUTE BARU: IT Support Reset Password
+    // IT Support Reset Password
     Route::get('password-reset', [ITPasswordReset::class, 'index'])->name('password-reset.index');
     Route::post('password-reset/{id}/process', [ITPasswordReset::class, 'process'])->name('password-reset.process');
 });
@@ -93,6 +91,7 @@ Route::middleware('auth')->prefix('kepala-it')->name('kepala.')->group(function 
     Route::get('statistik', [KepalaStatistik::class, 'index'])->name('statistik');
     Route::get('eskalasi', [KepalaEskalasi::class, 'index'])->name('eskalasi');
 
+    // Statis dulu, dinamis {id} belakangan
     Route::get('tickets', [KepalaTicket::class, 'index'])->name('tickets.index');
     Route::get('tickets/export', [KepalaTicket::class, 'export'])->name('tickets.export');
     Route::get('tickets/late', [KepalaTicket::class, 'late'])->name('tickets.late');
@@ -106,12 +105,11 @@ Route::middleware('auth')->prefix('kepala-it')->name('kepala.')->group(function 
     Route::put('users/{id}', [KepalaUser::class, 'update'])->name('users.update');
     Route::delete('users/{id}', [KepalaUser::class, 'destroy'])->name('users.destroy');
 
-    // ⭐ Route untuk Persetujuan Perubahan Profil
+    // Persetujuan Perubahan Profil
     Route::post('users/profile/approve/{id}', [KepalaUser::class, 'approveProfile'])->name('users.approve');
     Route::post('users/profile/reject/{id}', [KepalaUser::class, 'rejectProfile'])->name('users.reject');
 
     // Kepala IT bisa merespon chat & menandai selesai
     Route::post('tickets/{id}/message', [ITTicket::class, 'sendMessage'])->name('tickets.message');
     Route::post('tickets/{id}/resolve', [ITTicket::class, 'markResolved'])->name('tickets.resolve');
-
 });

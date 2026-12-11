@@ -8,8 +8,8 @@
 {{-- HEADER TIKET --}}
 {{-- ═══════════════════════════════════════════ --}}
 <div class="mb-3">
-    <a href="{{ route('it.tickets.my') }}" class="text-decoration-none text-muted">
-        <i class="bi bi-arrow-left"></i> Kembali ke Tiket Ditangani
+    <a href="{{ route('it.tickets.incoming') }}" class="text-decoration-none text-muted">
+        <i class="bi bi-arrow-left"></i> Kembali ke Antrean
     </a>
     <h2 class="fw-bold mt-2">#{{ $ticket->ticket_number }}</h2>
     <h5 class="text-muted">{{ $ticket->title }}</h5>
