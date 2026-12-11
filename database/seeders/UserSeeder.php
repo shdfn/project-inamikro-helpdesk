@@ -13,7 +13,7 @@ class UserSeeder extends Seeder
         User::create([
             'name' => 'Budi Santoso',
             'username' => 'Budi Santoso',
-            'email' => 'mentor@inamikro.com',
+            'email' => 'mentor@inamikro.id',
             'password' => Hash::make('password'),
             'role' => 'mentor',
         ]);
@@ -21,7 +21,7 @@ class UserSeeder extends Seeder
         User::create([
             'name' => 'Andi Pratama',
             'username' => 'Andi Pratama',
-            'email' => 'it@inamikro.com',
+            'email' => 'it@inamikro.id',
             'password' => Hash::make('password'),
             'role' => 'it_support',
         ]);
@@ -29,7 +29,7 @@ class UserSeeder extends Seeder
         User::create([
             'name' => 'Siti Kepala',
             'username' => 'Siti Kepala',
-            'email' => 'kepala@inamikro.com',
+            'email' => 'kepala@inamikro.id',
             'password' => Hash::make('password'),
             'role' => 'kepala_it',
         ]);

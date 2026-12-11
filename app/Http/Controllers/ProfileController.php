@@ -17,16 +17,12 @@ class ProfileController extends Controller
     {
         $user = auth()->user();
 
+        // ⭐ Validasi Email dihapus dari sini
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
             'username' => 'required|unique:users,username,' . $user->id,
-            
-            // ⭐ UBAH DISINI: min:6 menjadi min:8
             'password' => 'nullable|min:8|confirmed',
-            
         ], [
-            // ⭐ Tambahkan pesan error kustom
             'password.min' => 'Kata sandi minimal harus 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
@@ -35,9 +31,9 @@ class ProfileController extends Controller
             return back()->withErrors($validator)->withInput();
         }
 
+        // ⭐ Email dihapus dari array $data agar tidak terupdate
         $data = [
             'name' => $request->name,
-            'email' => $request->email,
             'username' => $request->username,
         ];
 
@@ -46,7 +42,7 @@ class ProfileController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
-        // ⭐ KUNCI: Jika request datang dari pop-up modal, hilangkan status temporary
+        // Jika request datang dari pop-up modal, hilangkan status temporary
         if ($request->has('clear_temporary')) {
             $data['is_temporary_password'] = false;
         }
@@ -55,7 +51,6 @@ class ProfileController extends Controller
 
         // Jika berasal dari pop-up, arahkan ke dashboard dengan pesan sukses
         if ($request->has('clear_temporary')) {
-            // Perbaikan: Arahkan ke dashboard sesuai role user (bukan hanya mentor)
             $route = match ($user->role) {
                 'mentor' => 'mentor.dashboard',
                 'it_support' => 'it.dashboard',

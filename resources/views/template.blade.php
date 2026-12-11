@@ -991,7 +991,6 @@
                     <div class="modal-header bg-danger text-white">
                         <h5 class="modal-title"><i class="bi bi-shield-exclamation"></i> Keamanan Akun</h5>
                     </div>
-                    <!-- Form mengarah ke route profile.update dengan method PUT -->
                     <form action="{{ route('profile.update') }}" method="POST">
                         @csrf
                         @method('PUT')
@@ -999,20 +998,32 @@
                             <p class="fw-bold">Anda menggunakan kata sandi sementara.</p>
                             <p class="text-muted small">Demi keamanan, Anda <strong>wajib</strong> mengganti kata sandi Anda sekarang.</p>
 
+                            {{-- Input Sandi Baru --}}
                             <div class="mb-3">
                                 <label class="form-label small fw-bold">Kata Sandi Baru</label>
-                                <input type="password" name="password" class="form-control" placeholder="Minimal 8 karakter" required>
+                                <div class="input-group">
+                                    <input type="password" name="password" id="newPassword" class="form-control" placeholder="Minimal 8 karakter" required>
+                                    <span class="input-group-text bg-white" style="cursor: pointer;" onclick="toggleModalPassword('newPassword', 'iconNewPass')">
+                                        <i class="bi bi-eye" id="iconNewPass"></i>
+                                    </span>
+                                </div>
                             </div>
+
+                            {{-- Input Konfirmasi Sandi Baru --}}
                             <div class="mb-3">
                                 <label class="form-label small fw-bold">Konfirmasi Kata Sandi Baru</label>
-                                <input type="password" name="password_confirmation" class="form-control" placeholder="Ulangi sandi baru" required>
+                                <div class="input-group">
+                                    <input type="password" name="password_confirmation" id="confirmPassword" class="form-control" placeholder="Ulangi sandi baru" required>
+                                    <span class="input-group-text bg-white" style="cursor: pointer;" onclick="toggleModalPassword('confirmPassword', 'iconConfirmPass')">
+                                        <i class="bi bi-eye" id="iconConfirmPass"></i>
+                                    </span>
+                                </div>
                             </div>
-                            {{-- Hidden fields agar validasi di controller tidak error --}}
+                            
+                            {{-- Hidden fields --}}
                             <input type="hidden" name="name" value="{{ auth()->user()->name }}">
                             <input type="hidden" name="username" value="{{ auth()->user()->username }}">
                             <input type="hidden" name="email" value="{{ auth()->user()->email }}">
-                            
-                            {{-- ⭐ INPUT INI YANG MEMBUAT POP-UP HILANG ⭐ --}}
                             <input type="hidden" name="clear_temporary" value="1">
                         </div>
                         <div class="modal-footer">
@@ -1022,6 +1033,23 @@
                 </div>
             </div>
         </div>
+
+        {{-- Script untuk Show/Hide Password di Modal --}}
+        <script>
+            function toggleModalPassword(inputId, iconId) {
+                const input = document.getElementById(inputId);
+                const icon = document.getElementById(iconId);
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('bi-eye');
+                    icon.classList.add('bi-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                }
+            }
+        </script>
     @endif
 @endauth
 
