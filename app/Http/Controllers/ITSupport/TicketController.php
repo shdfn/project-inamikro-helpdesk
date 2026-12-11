@@ -40,12 +40,28 @@ class TicketController extends Controller
         return view('it-support.tickets.incoming', compact('tickets', 'categories'));
     }
 
+    // ══════════════════════════════════════════════════════════
+    // ⭐ TIKET SAYA = gabungan "Ditangani Saya" + "Belum Diambil"
+    //    (pengganti halaman "Tiket Ditangani Saya" yang dihapus)
+    // ══════════════════════════════════════════════════════════
     public function myTickets(Request $request)
     {
         Ticket::autoCloseExpiredTickets();
 
+        $userId = auth()->id();
+        $tab = $request->input('tab', 'ditangani'); // 'ditangani' | 'tersedia'
+
         $query = Ticket::with(['mentor', 'itSupport', 'category', 'messages.user'])
             ->whereIn('status', ['Baru', 'Ditangani IT', 'Dibalas IT', 'Dibalas Mentor']);
+
+        // ⭐ Filter utama: hanya tiket yang saya tangani (default),
+        //    atau tiket aktif yang belum diambil siapa pun (tab "tersedia").
+        if ($tab === 'tersedia') {
+            $query->whereNull('it_support_id');
+        } else {
+            $tab = 'ditangani';
+            $query->where('it_support_id', $userId);
+        }
 
         if ($request->filled('q')) {
             $search = $request->q;
@@ -57,7 +73,8 @@ class TicketController extends Controller
 
         $tickets = $query->orderBy('updated_at', 'desc')->get();
         $categories = Category::all();
-        return view('it-support.tickets.my', compact('tickets', 'categories'));
+
+        return view('it-support.tickets.my', compact('tickets', 'categories', 'tab'));
     }
 
     public function history(Request $request)

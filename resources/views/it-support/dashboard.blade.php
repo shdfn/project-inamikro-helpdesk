@@ -96,15 +96,13 @@
                             <i class="bi bi-person-circle me-1"></i> {{ $ticket->mentor->name ?? '-' }}
                         </td>
                         <td>
-                            @if($ticket->status === 'Baru')
-                                <span class="badge badge-soft-danger rounded-pill px-3">Baru</span>
-                            @else
-                                <span class="badge badge-soft-warning rounded-pill px-3">Ditangani</span>
-                            @endif
+                            {{-- ⭐ TAMPILKAN STATUS ASLINYA, JANGAN HANYA "Baru" / "Ditangani" --}}
+                            <span class="badge {{ $ticket->status_badge_class }} rounded-pill px-3" title="{{ $ticket->status_label }}">
+                                <i class="bi bi-{{ $ticket->status_icon }}"></i> {{ $ticket->status_short }}
+                            </span>
                         </td>
                         <td>{{ $ticket->created_at->format('d M Y H:i') }}</td>
                         <td>
-                            {{-- Tombol Tangani dihilangkan, diganti tombol Detail --}}
                             <a href="{{ route('it.tickets.show', $ticket->id) }}" class="btn btn-sm btn-inamikro">
                                 Detail
                             </a>

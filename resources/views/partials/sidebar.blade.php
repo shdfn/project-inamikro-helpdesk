@@ -9,9 +9,7 @@
             ->count();
     } elseif ($role === 'it_support') {
         $badgeMasuk = \App\Models\Ticket::where('status', 'Baru')->count();
-        $badgeDitangani = \App\Models\Ticket::where('it_support_id', $user->id)
-            ->whereIn('status', ['Ditangani IT', 'Dibalas IT', 'Dibalas Mentor'])
-            ->count();
+
         $badgeReset = \App\Models\PasswordResetRequest::where('is_processed', false)->count();
     } elseif ($role === 'kepala_it') {
         $lateCount = \App\Models\Ticket::whereIn('status', ['Baru', 'Ditangani IT', 'Dibalas IT', 'Dibalas Mentor'])
@@ -66,53 +64,43 @@
 
         {{-- ================= IT SUPPORT ================= --}}
         @elseif($role === 'it_support')
-            <a class="nav-link {{ request()->routeIs('it.dashboard') ? 'active' : '' }}"
-               href="{{ route('it.dashboard') }}">
-                <i class="bi bi-grid me-2"></i> Dashboard & Antrean
-            </a>
-            <a class="nav-link {{ request()->routeIs('it.tickets.incoming') ? 'active' : '' }}"
-               href="{{ route('it.tickets.incoming') }}">
-                <i class="bi bi-inbox me-2"></i> Tiket Masuk
-                @if($badgeMasuk > 0)
-                    <span class="badge {{ request()->routeIs('it.tickets.incoming') ? 'bg-white text-danger' : 'bg-danger text-white' }} float-end rounded-pill">
-                        {{ $badgeMasuk }}
-                    </span>
-                @endif
-            </a>
-            <a class="nav-link {{ request()->routeIs('it.tickets.my') ? 'active' : '' }}"
-               href="{{ route('it.tickets.my') }}">
-                <i class="bi bi-hand-index me-2"></i> Tiket Ditangani Saya
-                @if($badgeDitangani > 0)
-                    <span class="badge {{ request()->routeIs('it.tickets.my') ? 'bg-white text-danger' : 'bg-light text-dark' }} float-end rounded-pill">
-                        {{ $badgeDitangani }}
-                    </span>
-                @endif
-            </a>
-            <a class="nav-link {{ request()->routeIs('it.tickets.history') ? 'active' : '' }}"
-               href="{{ route('it.tickets.history') }}">
-                <i class="bi bi-clock-history me-2"></i> Riwayat & Arsip
-            </a>
-            
-            {{-- Reset Password IT Support --}}
-            <a class="nav-link {{ request()->routeIs('it.password-reset.*') ? 'active' : '' }}"
-               href="{{ route('it.password-reset.index') }}">
-                <i class="bi bi-key me-2"></i> Reset Password
-                @if(isset($badgeReset) && $badgeReset > 0)
-                    <span class="badge {{ request()->routeIs('it.password-reset.*') ? 'bg-white text-danger' : 'bg-danger text-white' }} float-end rounded-pill">
-                        {{ $badgeReset }}
-                    </span>
-                @endif
-            </a>
+        <a class="nav-link {{ request()->routeIs('it.dashboard') ? 'active' : '' }}"
+        href="{{ route('it.dashboard') }}">
+            <i class="bi bi-grid me-2"></i> Dashboard & Antrean
+        </a>
+        <a class="nav-link {{ request()->routeIs('it.tickets.incoming') ? 'active' : '' }}"
+        href="{{ route('it.tickets.incoming') }}">
+            <i class="bi bi-inbox me-2"></i> Tiket Masuk
+            @if($badgeMasuk > 0)
+                <span class="badge {{ request()->routeIs('it.tickets.incoming') ? 'bg-white text-danger' : 'bg-danger text-white' }} float-end rounded-pill">
+                    {{ $badgeMasuk }}
+                </span>
+            @endif
+        </a>
+        <a class="nav-link {{ request()->routeIs('it.tickets.history') ? 'active' : '' }}"
+        href="{{ route('it.tickets.history') }}">
+            <i class="bi bi-clock-history me-2"></i> Riwayat & Arsip
+        </a>
 
-            <a class="nav-link {{ request()->routeIs('it.notifications.*') ? 'active' : '' }}"
-               href="{{ route('it.notifications.index') }}">
-                <i class="bi bi-bell me-2"></i> Notifikasi
-                @if($notifCount > 0)
-                    <span class="badge {{ request()->routeIs('it.notifications.*') ? 'bg-white text-danger' : 'bg-danger text-white' }} float-end rounded-pill">
-                        {{ $notifCount }}
-                    </span>
-                @endif
-            </a>
+        <a class="nav-link {{ request()->routeIs('it.password-reset.*') ? 'active' : '' }}"
+        href="{{ route('it.password-reset.index') }}">
+            <i class="bi bi-key me-2"></i> Reset Password
+            @if(isset($badgeReset) && $badgeReset > 0)
+                <span class="badge {{ request()->routeIs('it.password-reset.*') ? 'bg-white text-danger' : 'bg-danger text-white' }} float-end rounded-pill">
+                    {{ $badgeReset }}
+                </span>
+            @endif
+        </a>
+
+        <a class="nav-link {{ request()->routeIs('it.notifications.*') ? 'active' : '' }}"
+        href="{{ route('it.notifications.index') }}">
+            <i class="bi bi-bell me-2"></i> Notifikasi
+            @if($notifCount > 0)
+                <span class="badge {{ request()->routeIs('it.notifications.*') ? 'bg-white text-danger' : 'bg-danger text-white' }} float-end rounded-pill">
+                    {{ $notifCount }}
+                </span>
+            @endif
+        </a>
 
         {{-- ================= KEPALA IT ================= --}}
         @elseif($role === 'kepala_it')
