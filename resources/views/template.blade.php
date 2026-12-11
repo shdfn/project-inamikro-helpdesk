@@ -1003,7 +1003,8 @@
                                 <label class="form-label small fw-bold">Kata Sandi Baru</label>
                                 <div class="input-group">
                                     <input type="password" name="password" id="newPassword" class="form-control" placeholder="Minimal 8 karakter" required>
-                                    <span class="input-group-text bg-white" style="cursor: pointer;" onclick="toggleModalPassword('newPassword', 'iconNewPass')">
+                                    {{-- ⭐ Hapus bg-white di sini ⭐ --}}
+                                    <span class="input-group-text" style="cursor: pointer;" onclick="toggleModalPassword('newPassword', 'iconNewPass')">
                                         <i class="bi bi-eye" id="iconNewPass"></i>
                                     </span>
                                 </div>
@@ -1014,7 +1015,8 @@
                                 <label class="form-label small fw-bold">Konfirmasi Kata Sandi Baru</label>
                                 <div class="input-group">
                                     <input type="password" name="password_confirmation" id="confirmPassword" class="form-control" placeholder="Ulangi sandi baru" required>
-                                    <span class="input-group-text bg-white" style="cursor: pointer;" onclick="toggleModalPassword('confirmPassword', 'iconConfirmPass')">
+                                    {{-- ⭐ Hapus bg-white di sini ⭐ --}}
+                                    <span class="input-group-text" style="cursor: pointer;" onclick="toggleModalPassword('confirmPassword', 'iconConfirmPass')">
                                         <i class="bi bi-eye" id="iconConfirmPass"></i>
                                     </span>
                                 </div>

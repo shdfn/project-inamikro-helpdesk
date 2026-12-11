@@ -4,7 +4,6 @@
 
 @section('konten')
 
-{{-- ⭐ Hapus wrapper col-lg-8 dan justify-content-center agar full width ⭐ --}}
 <div class="row">
     <div class="col-12">
         <div class="card card-custom p-4">
@@ -12,24 +11,6 @@
                 <h4 class="fw-bold mb-1">Edit Profil</h4>
                 <p class="text-muted mb-0">Perbarui informasi data diri Anda di sini.</p>
             </div>
-
-            {{-- Tampilkan pesan sukses/error --}}
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-            @if ($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <ul class="mb-0 ps-3">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
 
             <form action="{{ route('profile.update') }}" method="POST">
                 @csrf
@@ -58,10 +39,10 @@
                 {{-- Email (Disabled / Locked) --}}
                 <div class="mb-4">
                     <label class="form-label fw-bold">Email</label>
+                    {{-- ⭐ Hapus inline style, biarkan Bootstrap yang mengatur dark mode ⭐ --}}
                     <input type="email" name="email" class="form-control" 
                            value="{{ auth()->user()->email }}" 
-                           disabled 
-                           style="background-color: #e9ecef; cursor: not-allowed; border: 1px solid #ced4da;">
+                           disabled>
                     <small class="text-muted mt-1 d-block">
                         <i class="bi bi-info-circle"></i> Email tidak dapat diubah. Hubungi IT Support jika ingin mengganti email.
                     </small>
@@ -81,7 +62,8 @@
                             <div class="input-group">
                                 <input type="password" name="password" id="profileNewPass" class="form-control @error('password') is-invalid @enderror" 
                                        placeholder="Minimal 8 karakter">
-                                <span class="input-group-text bg-white" style="cursor: pointer;" onclick="toggleProfilePass('profileNewPass', 'iconProfileNew')">
+                                {{-- ⭐ Hapus bg-white pada span ⭐ --}}
+                                <span class="input-group-text" style="cursor: pointer;" onclick="toggleProfilePass('profileNewPass', 'iconProfileNew')">
                                     <i class="bi bi-eye" id="iconProfileNew"></i>
                                 </span>
                             </div>
@@ -96,7 +78,8 @@
                             <div class="input-group">
                                 <input type="password" name="password_confirmation" id="profileConfirmPass" class="form-control" 
                                        placeholder="Ulangi sandi baru">
-                                <span class="input-group-text bg-white" style="cursor: pointer;" onclick="toggleProfilePass('profileConfirmPass', 'iconProfileConfirm')">
+                                {{-- ⭐ Hapus bg-white pada span ⭐ --}}
+                                <span class="input-group-text" style="cursor: pointer;" onclick="toggleProfilePass('profileConfirmPass', 'iconProfileConfirm')">
                                     <i class="bi bi-eye" id="iconProfileConfirm"></i>
                                 </span>
                             </div>
@@ -106,7 +89,8 @@
 
                 {{-- Tombol Aksi --}}
                 <div class="d-flex justify-content-end gap-2 border-top pt-4 mt-4">
-                    <a href="{{ url()->previous() }}" class="btn btn-light border px-4">Batal</a>
+                    {{-- ⭐ Ganti btn-light menjadi btn-outline-secondary ⭐ --}}
+                    <a href="{{ url()->previous() }}" class="btn btn-outline-secondary px-4">Batal</a>
                     <button type="submit" class="btn btn-inamikro px-4">
                         <i class="bi bi-save me-1"></i> Simpan Perubahan
                     </button>
