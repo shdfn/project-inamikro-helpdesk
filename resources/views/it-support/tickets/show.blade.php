@@ -125,7 +125,7 @@
                 @endif
 
                 {{-- PESAN DISKUSI (TERBARU DI ATAS) --}}
-                @forelse($ticket->messages as$msg)
+                @forelse($ticket->messages as $msg)
                     @if($msg->user_id === auth()->id())
                         {{-- Pesan dari diri sendiri (IT Support) — kanan --}}
                         <div class="d-flex mb-3 justify-content-end">
@@ -256,22 +256,22 @@
 
         {{-- TIMELINE SLA --}}
         @php
-            $chronologicalMessages =$ticket->messages
-                ->filter(fn($msg) =>$msg->user !== null)
+            $chronologicalMessages = $ticket->messages
+                ->filter(fn($msg) => $msg->user !== null)
                 ->sortBy('created_at')
                 ->values();
 
-            $firstItMessage =$chronologicalMessages->first(
+            $firstItMessage = $chronologicalMessages->first(
                 fn($msg) => in_array($msg->user->role, ['it_support', 'kepala_it'])
             );
 
             $firstResponderName = $firstItMessage->user->name ?? ($ticket->itSupport->name ?? null);
-            $firstResponderRole =$firstItMessage
+            $firstResponderRole = $firstItMessage
                 ? ($firstItMessage->user->role === 'kepala_it' ? 'Kepala IT' : 'IT Support')
                 : ($ticket->itSupport ? 'IT Support' : null);
 
-            $repliersList =$chronologicalMessages
-                ->map(fn($msg) =>$msg->user->name)
+            $repliersList = $chronologicalMessages
+                ->map(fn($msg) => $msg->user->name)
                 ->unique()
                 ->values();
         @endphp
@@ -294,7 +294,7 @@
                 </div>
 
                 {{-- 2. Respon Pertama --}}
-                @php $isRespon =$ticket->first_response_at ? true : false; @endphp
+                @php $isRespon = $ticket->first_response_at ? true : false; @endphp
                 <div class="timeline-item {{ $isRespon ? 'is-active' : '' }} position-relative pb-4">
                     <div class="timeline-dot {{ $isRespon ? 'is-active' : '' }} position-absolute"></div>
                     <div class="{{ $isRespon ? 'fw-bold text-danger' : 'text-muted' }} ms-3">
@@ -305,7 +305,7 @@
                     </div>
                     @if($firstResponderName)
                         <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
-                            Ditangani pertama oleh: <strong>{{ $firstResponderName }}</strong> ({{$firstResponderRole }})
+                            Ditangani pertama oleh: <strong>{{ $firstResponderName }}</strong> ({{ $firstResponderRole }})
                         </div>
                     @endif
                     @if($repliersList->count() > 0)
@@ -325,7 +325,7 @@
                     <div class="text-muted ms-3" style="font-size: 0.8rem;">
                         {{ $ticket->resolved_at ? $ticket->resolved_at->format('d M Y, H:i') : 'Belum selesai' }}
                     </div>
-                    @if($isSelesai && ($ticket->itSupport ||$firstResponderName))
+                    @if($isSelesai && ($ticket->itSupport || $firstResponderName))
                         <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
                             Diselesaikan oleh: <strong>{{ $ticket->itSupport->name ?? $firstResponderName }}</strong> (IT Support)
                         </div>
@@ -333,7 +333,7 @@
                 </div>
 
                 {{-- 4. Ditutup --}}
-                @php $isTutup =$ticket->status === 'Ditutup' ? true : false; @endphp
+                @php $isTutup = $ticket->status === 'Ditutup' ? true : false; @endphp
                 <div class="timeline-item {{ $isTutup ? 'is-active' : '' }} position-relative">
                     <div class="timeline-dot {{ $isTutup ? 'is-active' : '' }} position-absolute"></div>
                     <div class="{{ $isTutup ? 'fw-bold text-danger' : 'text-muted' }} ms-3">
