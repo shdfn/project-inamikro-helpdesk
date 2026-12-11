@@ -98,9 +98,9 @@
                             <div class="mt-2 pt-2 border-top border-danger">
                                 @if(in_array(strtolower(pathinfo($ticket->attachment, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp']))
                                     <a href="{{ asset('storage/' . $ticket->attachment) }}" target="_blank" title="Klik untuk memperbesar">
-                                        <img src="{{ asset('storage/' . $ticket->attachment) }}" 
-                                            alt="Lampiran Kendala" 
-                                            class="img-fluid rounded mt-1" 
+                                        <img src="{{ asset('storage/' . $ticket->attachment) }}"
+                                            alt="Lampiran Kendala"
+                                            class="img-fluid rounded mt-1"
                                             style="max-height: 200px; object-fit: contain; border: 1px solid #ddd; padding: 5px;">
                                     </a>
                                 @else
@@ -141,10 +141,10 @@
                                     ({{ $msg->user->role === 'kepala_it' ? 'Kepala IT' : 'IT Support' }}) {{ $msg->user->name }}
                                 </small>
                                 <small class="d-block text-end mb-2 opacity-75" style="font-size: 0.7rem;">
-                                    {{ $msg->created_at->format('d M Y H:i') }}
+                                    {{ $msg->created_at ? $msg->created_at->format('d M Y H:i') : '' }}
                                 </small>
                                 <div class="text-end">{{ $msg->message }}</div>
-                                
+
                                 @if($msg->attachment)
                                     <div class="mt-2 pt-2 border-top">
                                         @if(Str::endsWith($msg->attachment, ['.jpg', '.jpeg', '.png', '.gif', '.webp']))
@@ -183,7 +183,7 @@
                                     {{ $msg->user->name ?? 'User' }} (Mentor)
                                 </small>
                                 <small class="d-block mb-2 opacity-75" style="font-size: 0.7rem;">
-                                    {{ $msg->created_at->format('d M Y H:i') }}
+                                    {{ $msg->created_at ? $msg->created_at->format('d M Y H:i') : '' }}
                                 </small>
                                 {{ $msg->message }}
                                 @if($msg->attachment)
@@ -247,9 +247,30 @@
         @include('tickets.handler-history')
 
         {{-- TIMELINE SLA --}}
+        @php
+            $chronologicalMessages = $ticket->messages
+                ->filter(fn($msg) => $msg->user !== null)
+                ->sortBy('created_at')
+                ->values();
+
+            $firstItMessage = $chronologicalMessages->first(
+                fn($msg) => in_array($msg->user->role, ['it_support', 'kepala_it'])
+            );
+
+            $firstResponderName = $firstItMessage->user->name ?? ($ticket->itSupport->name ?? null);
+            $firstResponderRole = $firstItMessage
+                ? ($firstItMessage->user->role === 'kepala_it' ? 'Kepala IT' : 'IT Support')
+                : ($ticket->itSupport ? 'IT Support' : null);
+
+            $repliersList = $chronologicalMessages
+                ->map(fn($msg) => $msg->user->name)
+                ->unique()
+                ->values();
+        @endphp
+
         <div class="card card-custom p-4 mb-4">
             <h5 class="fw-bold mb-4">Timeline SLA</h5>
-            
+
             <div class="timeline-container ps-3">
                 {{-- 1. Tiket Masuk --}}
                 <div class="timeline-item is-active position-relative pb-4">
@@ -257,6 +278,9 @@
                     <div class="fw-bold text-danger ms-3">Tiket Masuk</div>
                     <div class="text-muted ms-3" style="font-size: 0.8rem;">
                         {{ $ticket->created_at->format('d M Y, H:i') }}
+                    </div>
+                    <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
+                        Pelapor: <strong>{{ $ticket->mentor->name ?? '-' }}</strong>
                     </div>
                 </div>
 
@@ -268,6 +292,16 @@
                     <div class="text-muted ms-3" style="font-size: 0.8rem;">
                         {{ $isRespon ? $ticket->first_response_at->format('d M Y, H:i') : 'Belum ada respon' }}
                     </div>
+                    @if($firstResponderName)
+                        <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
+                            Ditangani pertama oleh: <strong>{{ $firstResponderName }}</strong> ({{ $firstResponderRole }})
+                        </div>
+                    @endif
+                    @if($repliersList->count() > 0)
+                        <div class="text-muted ms-3 mt-1" style="font-size: 0.75rem;">
+                            Membalas pesan: <strong>{{ $repliersList->join(', ') }}</strong>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- 3. Penanganan Selesai --}}
@@ -278,6 +312,11 @@
                     <div class="text-muted ms-3" style="font-size: 0.8rem;">
                         {{ $ticket->resolved_at ? $ticket->resolved_at->format('d M Y, H:i') : 'Belum selesai' }}
                     </div>
+                    @if($isSelesai && ($ticket->itSupport || $firstResponderName))
+                        <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
+                            Diselesaikan oleh: <strong>{{ $ticket->itSupport->name ?? $firstResponderName }}</strong> (IT Support)
+                        </div>
+                    @endif
                 </div>
 
                 {{-- 4. Ditutup --}}
@@ -286,8 +325,17 @@
                     <div class="timeline-dot {{ $isTutup ? 'is-active' : '' }} position-absolute"></div>
                     <div class="{{ $isTutup ? 'fw-bold text-danger' : 'text-muted' }} ms-3">Ditutup</div>
                     <div class="text-muted ms-3" style="font-size: 0.8rem;">
-                        {{ $isTutup ? 'Dikonfirmasi Mentor' : 'Belum ditutup' }}
+                        @if($isTutup)
+                            {{ $ticket->updated_at ? $ticket->updated_at->format('d M Y, H:i') : 'Dikonfirmasi Mentor' }}
+                        @else
+                            Belum ditutup
+                        @endif
                     </div>
+                    @if($isTutup)
+                        <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
+                            Dikonfirmasi selesai oleh: <strong>{{ $ticket->mentor->name ?? 'Mentor' }}</strong> (Mentor)
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

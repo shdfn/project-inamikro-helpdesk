@@ -97,9 +97,9 @@
                             <div class="mt-2 pt-2 border-top border-danger">
                                 @if(in_array(strtolower(pathinfo($ticket->attachment, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp']))
                                     <a href="{{ asset('storage/' . $ticket->attachment) }}" target="_blank" title="Klik untuk memperbesar">
-                                        <img src="{{ asset('storage/' . $ticket->attachment) }}" 
-                                            alt="Lampiran Kendala" 
-                                            class="img-fluid rounded mt-1" 
+                                        <img src="{{ asset('storage/' . $ticket->attachment) }}"
+                                            alt="Lampiran Kendala"
+                                            class="img-fluid rounded mt-1"
                                             style="max-height: 200px; object-fit: contain; border: 1px solid #ddd; padding: 5px;">
                                     </a>
                                 @else
@@ -110,7 +110,7 @@
                                 @endif
                             </div>
                         @endif
-                                            </div>
+                    </div>
                 </div>
 
                 {{-- PEMISAH --}}
@@ -125,7 +125,7 @@
                 @endif
 
                 {{-- PESAN DISKUSI (TERBARU DI ATAS) --}}
-                @forelse($ticket->messages as $msg)
+                @forelse($ticket->messages as$msg)
                     @if($msg->user_id === auth()->id())
                         {{-- Pesan dari diri sendiri (IT Support) — kanan --}}
                         <div class="d-flex mb-3 justify-content-end">
@@ -134,11 +134,11 @@
                                     <i class="bi bi-person-badge"></i> (Anda) {{ $msg->user->name }}
                                 </small>
                                 <small class="d-block text-end mb-2 opacity-75" style="font-size: 0.7rem;">
-                                    {{ $msg->created_at->format('d M Y H:i') }}
+                                    {{ $msg->created_at ? $msg->created_at->format('d M Y H:i') : '' }}
                                 </small>
-                                
+
                                 <div class="text-end">{{ $msg->message }}</div>
-                                
+
                                 @if($msg->attachment)
                                     <div class="mt-2 pt-2 border-top">
                                         @if(Str::endsWith($msg->attachment, ['.jpg', '.jpeg', '.png', '.gif', '.webp']))
@@ -163,7 +163,7 @@
                             </div>
                         </div>
                     @else
-                        {{-- Pesan dari Mentor (kiri) --}}
+                        {{-- Pesan dari Mentor / Staf IT lain — kiri --}}
                         <div class="d-flex mb-3">
                             <div class="me-2">
                                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
@@ -173,7 +173,7 @@
                             </div>
                             <div class="p-3 rounded-3 chat-bubble-left" style="max-width: 80%;">
                                 <small class="d-block mb-1 fw-bold">
-                                    <i class="bi bi-person"></i> {{ $msg->user->name ?? 'User' }} 
+                                    <i class="bi bi-person"></i> {{ $msg->user->name ?? 'User' }}
                                     @if(($msg->user->role ?? '') === 'mentor')
                                         (Mentor)
                                     @elseif(($msg->user->role ?? '') === 'kepala_it')
@@ -182,14 +182,17 @@
                                         (IT Support)
                                     @endif
                                 </small>
+                                <small class="d-block mb-2 opacity-75" style="font-size: 0.7rem;">
+                                    {{ $msg->created_at ? $msg->created_at->format('d M Y H:i') : '' }}
+                                </small>
                                 {{ $msg->message }}
-                                
+
                                 @if($msg->attachment)
                                     @php
                                         $ext = pathinfo($msg->attachment, PATHINFO_EXTENSION);
                                         $isImage = in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
                                     @endphp
-                                    
+
                                     <div class="mt-2 pt-2 border-top">
                                         @if($isImage)
                                             <img src="{{ asset('storage/' . $msg->attachment) }}" alt="Lampiran" class="img-fluid rounded" style="max-height: 200px; cursor: pointer;" onclick="window.open(this.src)">
@@ -252,11 +255,32 @@
         @include('tickets.handler-history')
 
         {{-- TIMELINE SLA --}}
+        @php
+            $chronologicalMessages =$ticket->messages
+                ->filter(fn($msg) =>$msg->user !== null)
+                ->sortBy('created_at')
+                ->values();
+
+            $firstItMessage =$chronologicalMessages->first(
+                fn($msg) => in_array($msg->user->role, ['it_support', 'kepala_it'])
+            );
+
+            $firstResponderName = $firstItMessage->user->name ?? ($ticket->itSupport->name ?? null);
+            $firstResponderRole =$firstItMessage
+                ? ($firstItMessage->user->role === 'kepala_it' ? 'Kepala IT' : 'IT Support')
+                : ($ticket->itSupport ? 'IT Support' : null);
+
+            $repliersList =$chronologicalMessages
+                ->map(fn($msg) =>$msg->user->name)
+                ->unique()
+                ->values();
+        @endphp
+
         <div class="card card-custom p-4 mb-4">
             <h5 class="fw-bold mb-4">Timeline SLA</h5>
-            
+
             <div class="timeline-container ps-3">
-                
+
                 {{-- 1. Tiket Masuk (Selalu Merah) --}}
                 <div class="timeline-item is-active position-relative pb-4">
                     <div class="timeline-dot is-active position-absolute"></div>
@@ -264,10 +288,13 @@
                     <div class="text-muted ms-3" style="font-size: 0.8rem;">
                         {{ $ticket->created_at->format('d M Y, H:i') }}
                     </div>
+                    <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
+                        Pelapor: <strong>{{ $ticket->mentor->name ?? '-' }}</strong>
+                    </div>
                 </div>
 
                 {{-- 2. Respon Pertama --}}
-                @php $isRespon = $ticket->first_response_at ? true : false; @endphp
+                @php $isRespon =$ticket->first_response_at ? true : false; @endphp
                 <div class="timeline-item {{ $isRespon ? 'is-active' : '' }} position-relative pb-4">
                     <div class="timeline-dot {{ $isRespon ? 'is-active' : '' }} position-absolute"></div>
                     <div class="{{ $isRespon ? 'fw-bold text-danger' : 'text-muted' }} ms-3">
@@ -276,6 +303,16 @@
                     <div class="text-muted ms-3" style="font-size: 0.8rem;">
                         {{ $isRespon ? $ticket->first_response_at->format('d M Y, H:i') : 'Belum ada respon' }}
                     </div>
+                    @if($firstResponderName)
+                        <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
+                            Ditangani pertama oleh: <strong>{{ $firstResponderName }}</strong> ({{$firstResponderRole }})
+                        </div>
+                    @endif
+                    @if($repliersList->count() > 0)
+                        <div class="text-muted ms-3 mt-1" style="font-size: 0.75rem;">
+                            Membalas pesan: <strong>{{ $repliersList->join(', ') }}</strong>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- 3. Penanganan Selesai --}}
@@ -288,10 +325,15 @@
                     <div class="text-muted ms-3" style="font-size: 0.8rem;">
                         {{ $ticket->resolved_at ? $ticket->resolved_at->format('d M Y, H:i') : 'Belum selesai' }}
                     </div>
+                    @if($isSelesai && ($ticket->itSupport ||$firstResponderName))
+                        <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
+                            Diselesaikan oleh: <strong>{{ $ticket->itSupport->name ?? $firstResponderName }}</strong> (IT Support)
+                        </div>
+                    @endif
                 </div>
 
                 {{-- 4. Ditutup --}}
-                @php $isTutup = $ticket->status === 'Ditutup' ? true : false; @endphp
+                @php $isTutup =$ticket->status === 'Ditutup' ? true : false; @endphp
                 <div class="timeline-item {{ $isTutup ? 'is-active' : '' }} position-relative">
                     <div class="timeline-dot {{ $isTutup ? 'is-active' : '' }} position-absolute"></div>
                     <div class="{{ $isTutup ? 'fw-bold text-danger' : 'text-muted' }} ms-3">
@@ -300,6 +342,11 @@
                     <div class="text-muted ms-3" style="font-size: 0.8rem;">
                         {{ $isTutup && $ticket->updated_at ? $ticket->updated_at->format('d M Y, H:i') : 'Belum ditutup' }}
                     </div>
+                    @if($isTutup)
+                        <div class="text-muted ms-3 mt-1" style="font-size: 0.76rem;">
+                            Dikonfirmasi selesai oleh: <strong>{{ $ticket->mentor->name ?? 'Mentor' }}</strong> (Mentor)
+                        </div>
+                    @endif
                 </div>
 
             </div>
