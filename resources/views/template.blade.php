@@ -23,6 +23,15 @@
             --inamikro-red: #d81b21;
             --inamikro-bg: #f4f6f9;
             --sidebar-width: 230px;
+
+            /* Variabel Halaman Autentikasi */
+            --auth-red: #c81926;
+            --auth-red-hover: #a8121d;
+            --auth-left-bg: #fdf6f6;
+            --auth-circle-soft: #f9e6e8;
+            --auth-ink-dark: #1e2430;
+            --auth-ink-muted: #647084;
+            --auth-input-border: #dce4f0;
         }
 
         /* ═══════════════════════════════════════════ */
@@ -480,60 +489,451 @@
         [data-bs-theme="dark"] .upload-box:hover {
             background-color: #3a2223 !important;
         }
+
+        /* ═══════════════════════════════════════════ */
+        /* AUTH PAGES (Login, Forgot & Reset Password) */
+        /* ═══════════════════════════════════════════ */
+        body.auth-body {
+            margin: 0;
+            padding: 0;
+            height: auto !important;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: var(--auth-ink-dark) !important;
+            background-color: #ffffff !important;
+            overflow-y: auto !important;
+            overflow-x: hidden;
+        }
+
+        .login-page {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+        }
+
+        /* Aksen lengkung pojok kiri atas & kanan bawah */
+        .wave-tl {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 120px;
+            height: 120px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .wave-br {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 135px;
+            height: 135px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Kolom Kiri */
+        .panel-left {
+            position: relative;
+            width: 50%;
+            background-color: var(--auth-left-bg);
+            padding: 2.25rem 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            border-right: 1px solid #f6e8ea;
+        }
+
+        .soft-circle {
+            position: absolute;
+            border-radius: 50%;
+            background-color: var(--auth-circle-soft);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .panel-left .circle-1 {
+            width: 310px;
+            height: 310px;
+            top: 10%;
+            right: -95px;
+            left: auto;
+            background: var(--auth-circle-soft);
+        }
+
+        .panel-left .circle-2 {
+            width: 250px;
+            height: 250px;
+            bottom: 12%;
+            left: -95px;
+            background: var(--auth-circle-soft);
+        }
+
+        .panel-left > *:not(.soft-circle) {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-top {
+            padding-left: 1.5rem;
+        }
+
+        .brand-logo {
+            height: 30px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .brand-sub {
+            font-size: 0.85rem;
+            color: var(--auth-ink-muted);
+            margin-top: 0.35rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-line {
+            width: 36px;
+            height: 3px;
+            background-color: var(--auth-red);
+            border-radius: 2px;
+        }
+
+        .badge-agen {
+            background-color: #ffffff;
+            color: var(--auth-red);
+            border: 1px solid #f0d5d8;
+            border-radius: 999px;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .center-illustration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 0;
+        }
+
+        .agent-img {
+            width: 100%;
+            max-width: 440px;
+            max-height: 330px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .fallback-svg {
+            width: 100%;
+            max-width: 420px;
+            height: auto;
+            display: none;
+        }
+
+        .left-bottom {
+            padding-left: 1.5rem;
+        }
+
+        .left-bottom h2 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.015em;
+            color: var(--auth-ink-dark);
+        }
+
+        .left-bottom p {
+            font-size: 0.9rem;
+            color: var(--auth-ink-muted);
+            margin: 0;
+        }
+
+        /* Kolom Kanan */
+        .panel-right {
+            position: relative;
+            width: 50%;
+            background-color: #ffffff;
+            padding: 2.5rem 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .right-orb {
+            position: absolute;
+            top: -55px;
+            right: -55px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background-color: #fdf2f3;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .form-box {
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .form-box h1 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+            color: var(--auth-ink-dark);
+        }
+
+        .form-box .lead-text {
+            font-size: 0.9rem;
+            color: var(--auth-ink-muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--auth-ink-dark);
+            margin-bottom: 0.45rem;
+        }
+
+        .field-wrap {
+            position: relative;
+        }
+
+        .field-icon {
+            position: absolute;
+            left: 0.95rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #d96b73;
+            font-size: 1rem;
+            pointer-events: none;
+        }
+
+        .field-input {
+            width: 100%;
+            height: 46px;
+            padding: 0.5rem 1rem 0.5rem 2.65rem;
+            font-size: 0.92rem;
+            color: var(--auth-ink-dark);
+            background-color: #f8faff;
+            border: 1px solid var(--auth-input-border);
+            border-radius: 10px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .field-input.with-eye {
+            padding-right: 2.75rem;
+        }
+
+        .field-input:disabled {
+            background-color: #eef2f8;
+            color: #647084;
+            cursor: not-allowed;
+        }
+
+        .field-input::placeholder {
+            color: #9aa5b8;
+        }
+
+        .field-input:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: var(--auth-red);
+            box-shadow: 0 0 0 3px rgba(200, 25, 38, 0.12);
+        }
+
+        .eye-btn {
+            position: absolute;
+            right: 0.4rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
+            border: none;
+            background: transparent;
+            color: #647084;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .eye-btn:hover {
+            color: var(--auth-ink-dark);
+            background-color: #f1f5f9;
+        }
+
+        .forgot-link {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--auth-red);
+            text-decoration: none;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+            color: var(--auth-red-hover);
+        }
+
+        .auth-body .form-check-input:checked {
+            background-color: var(--auth-red);
+            border-color: var(--auth-red);
+        }
+
+        .btn-masuk {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--auth-red);
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(200, 25, 38, 0.24);
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-masuk:hover {
+            background-color: var(--auth-red-hover);
+        }
+
+        .btn-masuk:active {
+            transform: scale(0.99);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--auth-ink-muted);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .back-link:hover {
+            color: var(--auth-red);
+        }
+
+        .footer-bar {
+            margin-top: 1.75rem;
+            padding-top: 0.95rem;
+            border-top: 1px solid #eef1f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            color: #8a94a6;
+        }
+
+        @media (max-width: 991.98px) {
+            .login-page {
+                flex-direction: column;
+            }
+
+            .panel-left,
+            .panel-right {
+                width: 100%;
+            }
+
+            .panel-left {
+                padding: 1.75rem 1.5rem;
+                border-right: none;
+                border-bottom: 1px solid #f6e8ea;
+                gap: 1rem;
+            }
+
+            .brand-top,
+            .left-bottom {
+                padding-left: 1.5rem;
+            }
+
+            .agent-img,
+            .fallback-svg {
+                max-width: 300px;
+                max-height: 220px;
+            }
+
+            .panel-right {
+                padding: 2.25rem 1.5rem 3.5rem;
+            }
+        }
     </style>
 </head>
-<body>
+<body class="@yield('body_class')">
 
-    {{-- ═══ SIDEBAR (Fixed) ═══ --}}
-    @include('partials.sidebar')
+    @hasSection('auth_layout')
+        {{-- ═══ LAYOUT HALAMAN AUTENTIKASI (Login, Lupa Sandi, Reset Sandi) ═══ --}}
+        @yield('auth_layout')
+    @else
+        {{-- ═══ SIDEBAR (Fixed) ═══ --}}
+        @include('partials.sidebar')
 
-    {{-- ═══ MAIN WRAPPER ═══ --}}
-    <div class="main-wrapper">
+        {{-- ═══ MAIN WRAPPER ═══ --}}
+        <div class="main-wrapper">
 
-        {{-- TOPBAR (Sticky) --}}
-        <div class="topbar-wrapper">
-            @include('partials.topbar')
+            {{-- TOPBAR (Sticky) --}}
+            <div class="topbar-wrapper">
+                @include('partials.topbar')
+            </div>
+
+            {{-- CONTENT AREA (Scroll Only Here) --}}
+            <div class="content-area">
+
+                {{-- ═══ NOTIFIKASI ═══ --}}
+                @if(session('success'))
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center justify-content-between" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <div>{{ session('success') }}</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center justify-content-between" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-exclamation-circle-fill me-2"></i>
+                            <div>{{ session('error') }}</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if(session('status'))
+                    <div class="alert alert-info alert-dismissible fade show d-flex align-items-center justify-content-between" role="alert">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            <div>{{ session('status') }}</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                {{-- KONTEN UTAMA --}}
+                @yield('konten')
+
+            </div>
         </div>
-
-        {{-- CONTENT AREA (Scroll Only Here) --}}
-        <div class="content-area">
-
-            {{-- ═══ NOTIFIKASI ═══ --}}
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center justify-content-between" role="alert">
-                    <div class="d-flex align-items-center">
-                        <i class="bi bi-check-circle-fill me-2"></i>
-                        <div>{{ session('success') }}</div>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center justify-content-between" role="alert">
-                    <div class="d-flex align-items-center">
-                        <i class="bi bi-exclamation-circle-fill me-2"></i>
-                        <div>{{ session('error') }}</div>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @if(session('status'))
-                <div class="alert alert-info alert-dismissible fade show d-flex align-items-center justify-content-between" role="alert">
-                    <div class="d-flex align-items-center">
-                        <i class="bi bi-info-circle-fill me-2"></i>
-                        <div>{{ session('status') }}</div>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            {{-- KONTEN UTAMA --}}
-            @yield('konten')
-
-        </div>
-    </div>
+    @endif
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -624,6 +1024,9 @@
         </div>
     @endif
 @endauth
+
+{{-- Script tambahan khusus per halaman (seperti toggle mata password) --}}
+@stack('scripts')
 
 </body>
 </html>
