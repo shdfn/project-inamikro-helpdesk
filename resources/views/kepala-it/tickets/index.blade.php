@@ -158,7 +158,7 @@
                         </td>
 
                         <td>
-                            <a href="{{ route('kepala.tickets.show', $ticket->id) }}" class="btn btn-sm btn-outline-dark" onclick="event.stopPropagation();">
+                            <a href="{{ route('kepala.tickets.show', $ticket->id) }}" class="btn btn-sm btn-outline-danger" onclick="event.stopPropagation();">
                                 <i class="bi bi-eye"></i>
                             </a>
                         </td>
