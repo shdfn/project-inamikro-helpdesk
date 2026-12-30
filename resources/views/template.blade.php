@@ -115,7 +115,7 @@
         h6 { font-size: 0.9rem; }
 
         /* ═══════════════════════════════════════════ */
-        /* CARD (Diperbarui dengan efek hover merah)   */
+        /* CARD (Border & Efek Hover Merah Global)     */
         /* ═══════════════════════════════════════════ */
         .card-custom {
             border: 1px solid var(--bs-border-color);
@@ -151,7 +151,7 @@
         }
 
         /* ═══════════════════════════════════════════ */
-        /* BUTTON & FORM                               */
+        /* BUTTON & FORM (Search, Filter & Date)       */
         /* ═══════════════════════════════════════════ */
         .btn-inamikro {
             background-color: var(--inamikro-red);
@@ -168,12 +168,35 @@
         .form-control, .form-select {
             font-size: 0.85rem;
             padding: 6px 12px;
+            border-color: #d6dce5;
+            border-radius: 8px;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
         }
         .form-control-sm, .form-select-sm {
             font-size: 0.8rem;
             padding: 4px 10px;
         }
-        .input-group-text { font-size: 0.85rem; }
+        .input-group-text {
+            font-size: 0.85rem;
+            border-color: #d6dce5;
+            background-color: #f8f9fb;
+            color: #64748b;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+        .form-control:hover,
+        .form-select:hover {
+            border-color: #b4bcc8;
+        }
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--inamikro-red) !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+        .input-group:focus-within .input-group-text {
+            border-color: var(--inamikro-red) !important;
+            color: var(--inamikro-red);
+        }
 
         /* ═══════════════════════════════════════════ */
         /* TABLE & BADGE                               */
@@ -354,9 +377,26 @@
         [data-bs-theme="dark"] .form-control,
         [data-bs-theme="dark"] .form-select,
         [data-bs-theme="dark"] .input-group-text {
-            background-color: #2c2c2c;
-            border-color: #444;
+            background-color: #252525;
+            border-color: #3d3d3d;
             color: #e0e0e0;
+        }
+
+        [data-bs-theme="dark"] .form-control:hover,
+        [data-bs-theme="dark"] .form-select:hover {
+            border-color: #555;
+        }
+
+        [data-bs-theme="dark"] .form-control:focus,
+        [data-bs-theme="dark"] .form-select:focus {
+            border-color: var(--inamikro-red) !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        [data-bs-theme="dark"] .input-group:focus-within .input-group-text {
+            border-color: var(--inamikro-red) !important;
+            color: #f87171;
         }
 
         [data-bs-theme="dark"] .border-bottom,
@@ -1011,7 +1051,6 @@
                                 <label class="form-label small fw-bold">Kata Sandi Baru</label>
                                 <div class="input-group">
                                     <input type="password" name="password" id="newPassword" class="form-control" placeholder="Minimal 8 karakter" required>
-                                    {{-- ⭐ Hapus bg-white di sini ⭐ --}}
                                     <span class="input-group-text" style="cursor: pointer;" onclick="toggleModalPassword('newPassword', 'iconNewPass')">
                                         <i class="bi bi-eye" id="iconNewPass"></i>
                                     </span>
@@ -1023,7 +1062,6 @@
                                 <label class="form-label small fw-bold">Konfirmasi Kata Sandi Baru</label>
                                 <div class="input-group">
                                     <input type="password" name="password_confirmation" id="confirmPassword" class="form-control" placeholder="Ulangi sandi baru" required>
-                                    {{-- ⭐ Hapus bg-white di sini ⭐ --}}
                                     <span class="input-group-text" style="cursor: pointer;" onclick="toggleModalPassword('confirmPassword', 'iconConfirmPass')">
                                         <i class="bi bi-eye" id="iconConfirmPass"></i>
                                     </span>
