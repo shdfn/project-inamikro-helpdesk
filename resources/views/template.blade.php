@@ -115,13 +115,17 @@
         h6 { font-size: 0.9rem; }
 
         /* ═══════════════════════════════════════════ */
-        /* CARD                                        */
+        /* CARD (Diperbarui dengan efek hover merah)   */
         /* ═══════════════════════════════════════════ */
         .card-custom {
-            border: none;
-            border-radius: 10px;
+            border: 1px solid var(--bs-border-color);
+            border-radius: 14px;
             box-shadow: 0 1px 6px rgba(0,0,0,0.04);
-            transition: background-color 0.3s, color 0.3s;
+            transition: transform .18s ease, border-color .18s ease, background-color 0.3s, color 0.3s;
+        }
+        .card-custom:hover {
+            transform: translateY(-2px);
+            border-color: #d81b21 !important;
         }
         .card-custom.p-4 { padding: 1.1rem !important; }
         .card-custom.p-3 { padding: 0.9rem !important; }
@@ -320,6 +324,10 @@
             background-color: #1e1e1e !important;
             color: #e0e0e0;
             border-color: #333 !important;
+        }
+
+        [data-bs-theme="dark"] .card-custom:hover {
+            border-color: #d81b21 !important;
         }
 
         [data-bs-theme="dark"] .sidebar .nav-link {
